@@ -1,0 +1,925 @@
+{
+ "id": "4d9a55e1-40ec-47c5-8584-b23c71e331f4",
+ "revision": 0,
+ "last_node_id": 11,
+ "last_link_id": 11,
+ "nodes": [
+  {
+   "id": 9,
+   "type": "MarkdownNote",
+   "pos": [
+    -600,
+    -420
+   ],
+   "size": [
+    800,
+    430
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "使用说明",
+   "properties": {
+    "widget_ue_connectable": {}
+   },
+   "widgets_values": [
+    "# 千问 Image 2.1 · 文生图（本机）\n\n**用法**：\n1. 在「想法」里写你要什么（一句大白话就行）\n2. 点运行 —— 提示词优化会先重写成结构化提示词，再交给生图模型\n（不想优化：选中「提示词优化」按 Ctrl+B 禁用，想法原样进编码器）\n\n**参数说明**：\n\n| 节点 | 参数 | 作用 |\n| --- | --- | --- |\n| 想法 / 负面提示词 | 文本 | 你的原始描述 / 不想要的东西 |\n| 提示词优化 | text | 你的想法（发给大模型改写）|\n| 提示词优化 | api_url / api_key / model | 接口地址 / 密钥（留空自动读 ~/.llm-api-key）/ 模型名；默认=本机破甲模型，可改云端 |\n| 提示词优化 | task_mode / prompt_max_chars / max_tokens | 任务类型 / 提示词字数上限 / API token 上限 |\n| 提示词优化 | temperature / timeout_sec | 发散程度 / 超时秒数 |\n| 千问2.1 文本编码 | resolution | 出图分辨率（默认 1024）|\n| K采样器 | steps / cfg | 8 步 + cfg 1.0 = 加速 LoRA 推荐值 |\n| K采样器 | sampler / scheduler / seed / denoise | euler + simple / 每次随机 / 保持 1.0 |\n| LoRA加载器 | strength_model | 加速 LoRA 强度（1.0 标准）|\n| 保存图像 | filename_prefix | 输出文件前缀（图存在 ComfyUI/output）|\n\n提示：出图时比较吃内存、机器会变卡，属正常现象。"
+   ],
+   "widgets_values_named": {
+    "text": "# 千问 Image 2.1 · 文生图（本机）\n\n**用法**：\n1. 在「想法」里写你要什么（一句大白话就行）\n2. 点运行 —— 提示词优化会先重写成结构化提示词，再交给生图模型\n（不想优化：选中「提示词优化」按 Ctrl+B 禁用，想法原样进编码器）\n\n**参数说明**：\n\n| 节点 | 参数 | 作用 |\n| --- | --- | --- |\n| 想法 / 负面提示词 | 文本 | 你的原始描述 / 不想要的东西 |\n| 提示词优化 | text | 你的想法（发给大模型改写）|\n| 提示词优化 | api_url / api_key / model | 接口地址 / 密钥（留空自动读 ~/.llm-api-key）/ 模型名；默认=本机破甲模型，可改云端 |\n| 提示词优化 | task_mode / prompt_max_chars / max_tokens | 任务类型 / 提示词字数上限 / API token 上限 |\n| 提示词优化 | temperature / timeout_sec | 发散程度 / 超时秒数 |\n| 千问2.1 文本编码 | resolution | 出图分辨率（默认 1024）|\n| K采样器 | steps / cfg | 8 步 + cfg 1.0 = 加速 LoRA 推荐值 |\n| K采样器 | sampler / scheduler / seed / denoise | euler + simple / 每次随机 / 保持 1.0 |\n| LoRA加载器 | strength_model | 加速 LoRA 强度（1.0 标准）|\n| 保存图像 | filename_prefix | 输出文件前缀（图存在 ComfyUI/output）|\n\n提示：出图时比较吃内存、机器会变卡，属正常现象。"
+   },
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 1,
+   "type": "UnetLoaderGGUF",
+   "pos": [
+    360,
+    180
+   ],
+   "size": [
+    330,
+    82
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "unet_name",
+     "name": "unet_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "unet_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "weight_dtype",
+     "name": "weight_dtype",
+     "type": "COMBO",
+     "widget": {
+      "name": "weight_dtype"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "slot_index": 0,
+     "links": [
+      1
+     ]
+    }
+   ],
+   "title": "UNet加载器（GGUF Q4，省内存）",
+   "properties": {
+    "Node name for S&R": "UnetLoaderGGUF"
+   },
+   "widgets_values": [
+    "qwen-image-2.1-Q4_K_M.gguf"
+   ],
+   "widgets_values_named": {
+    "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  {
+   "id": 3,
+   "type": "CLIPLoader",
+   "pos": [
+    360,
+    320
+   ],
+   "size": [
+    330,
+    106
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "clip_name",
+     "name": "clip_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "clip_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "type",
+     "name": "type",
+     "type": "COMBO",
+     "widget": {
+      "name": "type"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "device",
+     "name": "device",
+     "shape": 7,
+     "type": "COMBO",
+     "widget": {
+      "name": "device"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
+     "slot_index": 0,
+     "links": [
+      3
+     ]
+    }
+   ],
+   "title": "CLIP加载器",
+   "properties": {
+    "Node name for S&R": "CLIPLoader"
+   },
+   "widgets_values": [
+    "qwen3vl_8b_w4a8_heretic.safetensors",
+    "qwen_image",
+    "default"
+   ],
+   "widgets_values_named": {
+    "clip_name": "qwen3vl_8b_w4a8_heretic.safetensors",
+    "type": "qwen_image",
+    "device": "default"
+   }
+  },
+  {
+   "id": 4,
+   "type": "VAELoader",
+   "pos": [
+    360,
+    470
+   ],
+   "size": [
+    330,
+    58
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "vae_name",
+     "name": "vae_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "vae_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "VAE",
+     "name": "VAE",
+     "type": "VAE",
+     "slot_index": 0,
+     "links": [
+      8
+     ]
+    }
+   ],
+   "title": "VAE加载器",
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "widgets_values": [
+    "qwen_image_2.1_vae_comfy.safetensors"
+   ],
+   "widgets_values_named": {
+    "vae_name": "qwen_image_2.1_vae_comfy.safetensors"
+   }
+  },
+  {
+   "id": 2,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    450,
+    200
+   ],
+   "size": [
+    330,
+    82
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 1
+    },
+    {
+     "localized_name": "lora_name",
+     "name": "lora_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "lora_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "strength_model",
+     "name": "strength_model",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength_model"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "slot_index": 0,
+     "links": [
+      2
+     ]
+    }
+   ],
+   "title": "LoRA加载器（仅模型）",
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly"
+   },
+   "widgets_values": [
+    "qwen_image21_turbo_8step_lora.safetensors",
+    1
+   ],
+   "widgets_values_named": {
+    "lora_name": "qwen_image21_turbo_8step_lora.safetensors",
+    "strength_model": 1
+   }
+  },
+  {
+   "id": 5,
+   "type": "TextEncodeQwenImage21",
+   "pos": [
+    560,
+    300
+   ],
+   "size": [
+    440,
+    320
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 3
+    },
+    {
+     "localized_name": "image_1",
+     "name": "images.image_1",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "shape": 7,
+     "type": "VAE",
+     "link": null
+    },
+    {
+     "localized_name": "prompt",
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": 11
+    },
+    {
+     "localized_name": "negative_prompt",
+     "name": "negative_prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "negative_prompt"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "resolution",
+     "name": "resolution",
+     "type": "INT",
+     "widget": {
+      "name": "resolution"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "slot_index": 0,
+     "links": [
+      4
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "slot_index": 1,
+     "links": [
+      5
+     ]
+    },
+    {
+     "localized_name": "latent",
+     "name": "latent",
+     "type": "LATENT",
+     "slot_index": 2,
+     "links": [
+      6
+     ]
+    }
+   ],
+   "title": "千问2.1 文本编码",
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImage21"
+   },
+   "widgets_values": [
+    "一只可爱的Q版蓝色鲸鱼娘，深蓝色波浪长发，头顶呆萌呆毛，鲸鳍耳朵和鲸尾，藏青色女仆裙配白色荷叶边，湖蓝色大眼睛，漂浮在星空下，精致赛璐璐动漫插画风格",
+    "低质量，模糊，变形，文字，水印，杂乱",
+    1024
+   ],
+   "widgets_values_named": {
+    "prompt": "一只可爱的Q版蓝色鲸鱼娘，深蓝色波浪长发，头顶呆萌呆毛，鲸鳍耳朵和鲸尾，藏青色女仆裙配白色荷叶边，湖蓝色大眼睛，漂浮在星空下，精致赛璐璐动漫插画风格",
+    "negative_prompt": "低质量，模糊，变形，文字，水印，杂乱",
+    "resolution": 1024
+   }
+  },
+  {
+   "id": 6,
+   "type": "KSampler",
+   "pos": [
+    1040,
+    260
+   ],
+   "size": [
+    310,
+    270
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 2
+    },
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 4
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 5
+    },
+    {
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 6
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "cfg",
+     "name": "cfg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "cfg"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "sampler_name",
+     "name": "sampler_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "sampler_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "scheduler",
+     "name": "scheduler",
+     "type": "COMBO",
+     "widget": {
+      "name": "scheduler"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "denoise",
+     "name": "denoise",
+     "type": "FLOAT",
+     "widget": {
+      "name": "denoise"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "type": "LATENT",
+     "slot_index": 0,
+     "links": [
+      7
+     ]
+    }
+   ],
+   "title": "K采样器",
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "widgets_values": [
+    20260928,
+    "randomize",
+    8,
+    1,
+    "euler",
+    "simple",
+    1
+   ],
+   "widgets_values_named": {
+    "seed": 20260928,
+    "control_after_generate": "randomize",
+    "steps": 8,
+    "cfg": 1,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1
+   }
+  },
+  {
+   "id": 7,
+   "type": "VAEDecode",
+   "pos": [
+    1400,
+    260
+   ],
+   "size": [
+    250,
+    60
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
+     "link": 7
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "slot_index": 0,
+     "links": [
+      9
+     ]
+    }
+   ],
+   "title": "VAE解码",
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   }
+  },
+  {
+   "id": 8,
+   "type": "SaveImage",
+   "pos": [
+    1400,
+    370
+   ],
+   "size": [
+    450,
+    480
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 9
+    },
+    {
+     "localized_name": "filename_prefix",
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "slot_index": 0,
+     "links": null
+    }
+   ],
+   "title": "保存图像",
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "widgets_values": [
+    "qwen21_t2i"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "qwen21"
+   }
+  },
+  {
+   "id": 10,
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    -600,
+    40
+   ],
+   "size": [
+    400,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "STRING",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "STRING",
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "title": "想法（一句大白话）",
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "widgets_values": [
+    "一只可爱的蓝色鲸鱼娘在星空下漂浮，赛璐璐动漫风"
+   ],
+   "widgets_values_named": {
+    "value": "一只可爱的蓝色鲸鱼娘在星空下漂浮，赛璐璐动漫风"
+   }
+  },
+  {
+   "id": 11,
+   "type": "PromptOptimizerLLM",
+   "pos": [
+    -180,
+    40
+   ],
+   "size": [
+    380,
+    430
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": 10
+    },
+    {
+     "localized_name": "api_url",
+     "name": "api_url",
+     "type": "STRING",
+     "widget": {
+      "name": "api_url"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "api_key",
+     "name": "api_key",
+     "type": "STRING",
+     "widget": {
+      "name": "api_key"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "STRING",
+     "widget": {
+      "name": "model"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "task_mode",
+     "name": "task_mode",
+     "type": "COMBO",
+     "widget": {
+      "name": "task_mode"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "prompt_max_chars",
+     "name": "prompt_max_chars",
+     "type": "INT",
+     "widget": {
+      "name": "prompt_max_chars"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "max_tokens",
+     "name": "max_tokens",
+     "type": "INT",
+     "widget": {
+      "name": "max_tokens"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "temperature",
+     "name": "temperature",
+     "type": "FLOAT",
+     "widget": {
+      "name": "temperature"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "timeout_sec",
+     "name": "timeout_sec",
+     "type": "INT",
+     "widget": {
+      "name": "timeout_sec"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "正向提示词",
+     "name": "正向提示词",
+     "type": "STRING",
+     "links": [
+      11
+     ]
+    },
+    {
+     "localized_name": "负面提示词",
+     "name": "负面提示词",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PromptOptimizerLLM"
+   },
+   "widgets_values": [
+    "写你的想法或初稿提示词（中文即可，可以很简单）",
+    "http://127.0.0.1:8081/v1/chat/completions",
+    "",
+    "qwen3vl-8b-abl",
+    "自动判断",
+    600,
+    1200,
+    0.7,
+    300,
+    false
+   ],
+   "widgets_values_named": {
+    "text": "写你的想法或初稿提示词（中文即可，可以很简单）",
+    "api_url": "http://127.0.0.1:8080/v1/chat/completions",
+    "api_key": "",
+    "model": "qwen3.8-4b-abl",
+    "task_mode": "自动判断",
+    "prompt_max_chars": 300,
+    "max_tokens": 600,
+    "temperature": 0.7,
+    "timeout_sec": 300
+   }
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   2,
+   0,
+   "MODEL"
+  ],
+  [
+   2,
+   2,
+   0,
+   6,
+   0,
+   "MODEL"
+  ],
+  [
+   3,
+   3,
+   0,
+   5,
+   0,
+   "CLIP"
+  ],
+  [
+   4,
+   5,
+   0,
+   6,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   5,
+   5,
+   1,
+   6,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   6,
+   5,
+   2,
+   6,
+   3,
+   "LATENT"
+  ],
+  [
+   7,
+   6,
+   0,
+   7,
+   0,
+   "LATENT"
+  ],
+  [
+   8,
+   4,
+   0,
+   7,
+   1,
+   "VAE"
+  ],
+  [
+   9,
+   7,
+   0,
+   8,
+   0,
+   "IMAGE"
+  ],
+  [
+   10,
+   10,
+   0,
+   11,
+   1,
+   "STRING"
+  ],
+  [
+   11,
+   11,
+   0,
+   5,
+   3,
+   "STRING"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "① 文字输入 → 优化",
+   "bounding": [
+    -640,
+    0,
+    880,
+    480
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "② 生成",
+   "bounding": [
+    1010,
+    200,
+    620,
+    680
+   ],
+   "color": "#a1309b",
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.5,
+   "offset": [
+    680,
+    400
+   ]
+  }
+ },
+ "version": 0.4
+}
