@@ -164,7 +164,7 @@ turbo LoRA. All the gotchas we paid for are documented above.
 
 ## License
 
-MIT（见 [LICENSE](LICENSE)）。模型权重各自遵循其原始许可（Qwen 系列为 qwen-research 等，见各自仓库）。
+本项目的原创内容采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)，不向 Anthropic 及第 2 条所列的其他主体授权。模型权重各自遵循其原始许可（Qwen 系列为 qwen-research 等，见各自仓库）。
 
 ## 致谢
 
